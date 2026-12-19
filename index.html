@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Presente — Tu profesora de español argentino</title>
+<meta name="description" content="Face-to-face AI professor for English speakers learning Argentine Spanish from zero. Vos from lesson one.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">P!</span>
+    <div>
+      <p class="brand-name">Presente</p>
+      <p class="brand-sub">Español argentino · cara a cara</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="live-dot" id="sessionState">Sin sesión</span>
+    <span class="timer" id="timer" aria-label="Session timer">00:00 / 15:00</span>
+  </div>
+</header>
+
+<main>
+  <!-- ============ SETUP ============ -->
+  <section class="setup" id="setupPanel" aria-label="Start a session">
+    <h1>Learn Spanish the way Buenos Aires actually speaks it.</h1>
+    <p class="lede">A professor who teaches you in English first, then one Argentine phrase at a time — <em>vos tenés</em>, <em>vení</em>, <em>che</em> — until you can say it back. No Spanish needed to start. She assumes you know none.</p>
+
+    <div class="setup-grid">
+      <fieldset class="setup-block">
+        <legend>1 · Pick your lesson</legend>
+        <div id="lessonPicker" class="lesson-picker"></div>
+      </fieldset>
+
+      <fieldset class="setup-block">
+        <legend>2 · How long?</legend>
+        <div class="duration-row" role="radiogroup" aria-label="Session length">
+          <button type="button" class="dur-btn is-active" data-minutes="15">15 min<span>One lesson</span></button>
+          <button type="button" class="dur-btn" data-minutes="30">30 min<span>Lesson + practice</span></button>
+          <button type="button" class="dur-btn" data-minutes="60">60 min<span>Full class agenda</span></button>
+        </div>
+        <div id="agendaPreview" class="agenda-preview"></div>
+      </fieldset>
+    </div>
+
+    <div class="setup-actions">
+      <button type="button" id="startBtn" class="btn-primary">Start the call</button>
+      <p class="setup-note" id="voiceNoteSetup">Checking which Spanish voices this device has…</p>
+    </div>
+
+    <div class="srs-strip" id="srsStrip" hidden>
+      <strong>Review due:</strong> <span id="srsList"></span>
+    </div>
+  </section>
+
+  <!-- ============ CALL ============ -->
+  <section class="call" id="callPanel" hidden aria-label="Lesson call">
+    <div class="call-grid">
+      <div class="stage-col">
+        <div class="stage" id="stage">
+          <div class="stage-top">
+            <span class="stage-name">Profesora Valentina Ríos</span>
+            <span class="stage-place">Buenos Aires · es-AR</span>
+          </div>
+          <div class="avatar-wrap" id="avatarWrap">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="ring ring-3"></div>
+            <div class="avatar" aria-hidden="true">VR</div>
+          </div>
+          <p class="speaking-label" id="speakingLabel">La profesora está hablando…</p>
+          <div class="captions" aria-live="polite">
+            <p class="caption-es" id="captionEs">Hola, buen día.</p>
+            <p class="caption-en" id="captionEn">Hello, good day.</p>
+            <div class="breakdown" id="breakdown"></div>
+          </div>
+          <div class="learner-pip">
+            <span class="pip-label">Vos · You</span>
+            <span class="pip-state" id="pipState">Listening when it's your turn</span>
+          </div>
+        </div>
+
+        <div class="call-controls">
+          <button type="button" id="micBtn" class="btn-control">Use my mic</button>
+          <button type="button" id="slowerBtn" class="btn-control">Slower</button>
+          <button type="button" id="repeatBtn" class="btn-control">Repeat + translate</button>
+          <button type="button" id="helpBtn" class="btn-control btn-help">I don't understand — explain in English</button>
+          <button type="button" id="endBtn" class="btn-control btn-end">End session</button>
+        </div>
+        <p class="voice-note" id="voiceNoteCall"></p>
+      </div>
+
+      <div class="lesson-col">
+        <div class="agenda" id="agendaPanel" hidden>
+          <h2>Today's agenda · 60 minutes</h2>
+          <ol id="agendaList"></ol>
+        </div>
+
+        <div class="prof-says">
+          <h2>La profesora dice</h2>
+          <p id="profText">…</p>
+        </div>
+
+        <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+
+        <form class="answer-form" id="answerForm">
+          <label for="answerInput">Your turn — say it or type it</label>
+          <div class="answer-row">
+            <input id="answerInput" type="text" autocomplete="off" placeholder="Escribí acá… or press Use my mic">
+            <button type="submit" class="btn-primary btn-send">Send</button>
+          </div>
+          <p class="answer-hint" id="answerHint"></p>
+        </form>
+
+        <div class="notes" id="notesPanel" hidden>
+          <h2>Professor's Notes</h2>
+          <div class="scores" id="scoreGrid"></div>
+          <p id="notesText"></p>
+          <button type="button" id="againBtn" class="btn-primary">Back to lessons</button>
+        </div>
+
+        <div class="progress-line">
+          <span id="progressText">Progress saves on this device only.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CURRICULUM MAP ============ -->
+  <section class="map" aria-label="Curriculum map">
+    <div class="map-head">
+      <h2>The curriculum, in PCIC order</h2>
+      <p>Built on the Instituto Cervantes sequence (PCIC), measured with CEFR can-dos. Argentine surface from day one: vos is the taught form, tú appears only in labelled recognition notes, and Buenos Aires pronunciation — sheísmo, seseo — is the target. Units A1.1–A1.3 are fully playable above; the rest of the map shows exactly what comes next and in what order.</p>
+    </div>
+    <div id="curriculumMap"></div>
+    <div class="recognition-note">
+      <h3>Recognition only — read this once</h3>
+      <p>In Argentina you will still <em>hear</em> tú forms in songs, dubbed shows and from visitors: <em>tú tienes, tú quieres, sigue, perdona</em>. You learn to understand them, never to produce them here. Your professor will never “correct” your vos into tú — if you slip into tú, she recasts it to vos and calls it what it is: the Argentine way. One more: <strong>boludo</strong> — between close friends it can be playful, to a stranger it is an insult. Recognition only. Do not use it on people you just met.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Presente — a working demo. Your progress and review items live only in this browser (localStorage). No account, no server, no recording.</p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
